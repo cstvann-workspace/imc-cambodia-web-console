@@ -34,7 +34,7 @@ const highlights = [
 export default function HomePage() {
   return (
     <div>
-      <section className="relative isolate min-h-[28rem] overflow-hidden sm:min-h-[34rem] lg:min-h-[38rem]">
+      <section className="relative isolate flex min-h-[calc(100dvh-3.75rem)] overflow-hidden lg:min-h-[calc(100dvh-4rem)]">
         <Photo
           src={homeImages.hero.src}
           alt={homeImages.hero.alt}
@@ -44,7 +44,7 @@ export default function HomePage() {
           sizes="100vw"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-ink/75 via-ink/25 to-ink/10" />
-        <div className="relative mx-auto flex min-h-[28rem] max-w-6xl flex-col justify-end px-4 py-10 sm:min-h-[34rem] sm:px-6 sm:py-14 lg:min-h-[38rem] lg:px-8">
+        <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col justify-end px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
           <p className="text-sm tracking-[0.2em] text-gold uppercase">Cambodia</p>
           <h1 className="font-display mt-3 max-w-xl text-4xl leading-[1.08] text-paper-3 sm:text-6xl">
             A quiet place to learn Vipassanā.

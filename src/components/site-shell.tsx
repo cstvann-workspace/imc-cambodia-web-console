@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { AngkorWatWatermark } from "@/components/angkor-wat";
 import { Logo } from "@/components/logo";
 import {
   extraLinks,
@@ -17,7 +18,7 @@ import { cn } from "@/lib/cn";
 function Brand() {
   return (
     <Link href="/" className="flex min-w-0 items-center gap-2.5">
-      <Logo className="h-9 w-9 shrink-0 text-sage" />
+      <Logo className="h-9 w-[3.85rem] shrink-0 sm:h-10 sm:w-[4.5rem]" />
       <span className="leading-tight">
         <span className="block font-display text-xl text-ink sm:text-[1.35rem]">
           {site.name}
@@ -74,23 +75,65 @@ function DesktopItem({
   alignEnd: boolean;
 }) {
   const active = isGroupActive(pathname, group);
+  const [open, setOpen] = useState(false);
+  const [holdClosed, setHoldClosed] = useState(false);
+  const pathnameRef = useRef(pathname);
+
+  useEffect(() => {
+    if (pathnameRef.current === pathname) return;
+    pathnameRef.current = pathname;
+    setOpen(false);
+    setHoldClosed(true);
+  }, [pathname]);
+
+  function show() {
+    if (holdClosed) return;
+    setOpen(true);
+  }
+
+  function hide() {
+    setHoldClosed(false);
+    setOpen(false);
+  }
+
+  function closeAfterClick() {
+    setOpen(false);
+    setHoldClosed(true);
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+  }
 
   return (
-    <div className="group relative">
+    <div
+      className="relative"
+      onMouseEnter={show}
+      onMouseLeave={hide}
+      onFocus={show}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          hide();
+        }
+      }}
+    >
       <Link
         href={group.href}
         className={cn(
           "inline-flex items-center gap-1 rounded-full px-3 py-2 text-sm transition",
           active ? "bg-sage-mist text-sage-deep" : "text-ink-soft hover:bg-paper-2 hover:text-ink",
         )}
+        aria-expanded={open}
+        aria-haspopup="true"
+        onClick={closeAfterClick}
       >
         {group.label}
-        <Chevron />
+        <Chevron open={open} />
       </Link>
       <div
         className={cn(
-          "invisible absolute top-full z-40 pt-2 opacity-0 transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100",
+          "absolute top-full z-40 pt-2 transition",
           alignEnd ? "right-0" : "left-0",
+          open ? "visible opacity-100" : "invisible opacity-0",
         )}
       >
         <ul className="min-w-52 rounded-2xl border border-line bg-paper-3 p-2 shadow-lg">
@@ -104,6 +147,7 @@ function DesktopItem({
                     ? "bg-sage text-paper-3"
                     : "text-ink-soft hover:bg-paper hover:text-ink",
                 )}
+                onClick={closeAfterClick}
               >
                 {item.label}
               </Link>
@@ -157,12 +201,6 @@ function MobileMenu({
             </ul>
           </div>
         ))}
-        <Link
-          href="/join/register"
-          className="mt-5 flex items-center justify-center rounded-full bg-sage px-4 py-3 text-sm text-paper-3"
-        >
-          Register for a course
-        </Link>
       </div>
     </div>
   );
@@ -192,7 +230,8 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   }, [open]);
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="relative isolate flex min-h-dvh flex-col">
+      <AngkorWatWatermark />
       <a
         href="#content"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-sage focus:px-4 focus:py-2 focus:text-paper-3"
@@ -204,23 +243,15 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         <div className="relative z-50 mx-auto flex h-[3.75rem] max-w-6xl items-center justify-between gap-3 px-4 sm:gap-4 sm:px-6 lg:h-16 lg:px-8">
           <Brand />
           <DesktopMenu pathname={pathname} />
-          <div className="flex shrink-0 items-center gap-2">
-            <Link
-              href="/join/register"
-              className="rounded-full bg-sage px-3 py-2 text-sm text-paper-3 transition hover:bg-sage-deep sm:px-4"
-            >
-              Register
-            </Link>
-            <button
-              type="button"
-              className="inline-flex items-center rounded-full border border-line px-3 py-2 text-sm text-ink lg:hidden"
-              aria-expanded={open}
-              aria-controls="mobile-nav"
-              onClick={() => setOpen((value) => !value)}
-            >
-              {open ? "Close" : "Menu"}
-            </button>
-          </div>
+          <button
+            type="button"
+            className="inline-flex items-center rounded-full border border-line px-3 py-2 text-sm text-ink lg:hidden"
+            aria-expanded={open}
+            aria-controls="mobile-nav"
+            onClick={() => setOpen((value) => !value)}
+          >
+            {open ? "Close" : "Menu"}
+          </button>
         </div>
       </header>
       <MobileMenu open={open} pathname={pathname} />
@@ -229,7 +260,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         {children}
       </main>
 
-      <footer className="border-t border-line bg-paper-3">
+      <footer className="relative border-t border-line bg-paper-3">
         <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-10 sm:px-6 lg:flex-row lg:items-end lg:justify-between lg:px-8">
           <div>
             <p className="font-display text-2xl text-ink sm:text-3xl">{site.fullName}</p>
