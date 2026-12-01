@@ -6,7 +6,6 @@ import { useEffect, useRef, useState } from "react";
 import { AngkorWatWatermark } from "@/components/angkor-wat";
 import { Logo } from "@/components/logo";
 import {
-  extraLinks,
   isActivePath,
   isGroupActive,
   navigation,
@@ -17,16 +16,8 @@ import { cn } from "@/lib/cn";
 
 function Brand() {
   return (
-    <Link href="/" className="flex min-w-0 items-center gap-2.5">
-      <Logo className="h-9 w-[3.85rem] shrink-0 sm:h-10 sm:w-[4.5rem]" />
-      <span className="leading-tight">
-        <span className="block font-display text-xl text-ink sm:text-[1.35rem]">
-          {site.name}
-        </span>
-        <span className="hidden text-[11px] tracking-[0.16em] text-ink-soft uppercase sm:block">
-          Phnom Penh
-        </span>
-      </span>
+    <Link href="/" aria-label="IMC Cambodia home" className="flex min-w-0 items-center">
+      <Logo />
     </Link>
   );
 }
@@ -261,32 +252,15 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
       </main>
 
       <footer className="relative border-t border-line bg-paper-3">
-        <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-10 sm:px-6 lg:flex-row lg:items-end lg:justify-between lg:px-8">
-          <div>
-            <p className="font-display text-2xl text-ink sm:text-3xl">{site.fullName}</p>
-            <p className="mt-2 max-w-md text-sm leading-6 text-ink-soft">{site.tagline}</p>
-          </div>
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:gap-10">
-            <div className="text-sm text-ink-soft">
-              <a className="block hover:text-sage" href={`mailto:${site.contact.email}`}>
-                {site.contact.email}
-              </a>
-              <a className="block hover:text-sage" href={site.contact.phoneHref}>
-                {site.contact.phone}
-              </a>
-            </div>
-            <nav aria-label="Footer" className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-ink-soft">
-              {navigation.map((group) => (
-                <Link key={group.href} href={group.href} className="hover:text-sage">
-                  {group.label}
-                </Link>
-              ))}
-              {extraLinks.map((item) => (
-                <Link key={item.href} href={item.href} className="hover:text-sage">
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
+        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-7 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+          <Brand />
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-ink-soft">
+            <a className="hover:text-sage" href={`mailto:${site.contact.email}`}>
+              {site.contact.email}
+            </a>
+            <a className="hover:text-sage" href={site.contact.phoneHref}>
+              {site.contact.phone}
+            </a>
           </div>
         </div>
       </footer>
