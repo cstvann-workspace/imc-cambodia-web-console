@@ -54,6 +54,19 @@ summary::-webkit-details-marker {
   display: none;
 }
 
+@media (min-width: 64rem) {
+  .group:hover > .site-nav-dropdown {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .group[data-locked="true"] > .site-nav-dropdown {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
