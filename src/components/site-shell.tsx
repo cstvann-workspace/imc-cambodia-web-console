@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { AngkorWatWatermark } from "@/components/angkor-wat";
 import { Logo } from "@/components/logo";
 import {
@@ -16,17 +16,29 @@ import { cn } from "@/lib/cn";
 
 function Brand() {
   return (
-    <Link href="/" aria-label="IMC Cambodia home" className="flex min-w-0 items-center">
+    <Link href="/" className="flex min-w-0 items-center gap-2.5">
       <Logo />
+      <span className="leading-tight">
+        <span className="block font-display text-xl text-ink sm:text-[1.35rem]">
+          {site.name}
+        </span>
+        <span className="block text-[11px] tracking-[0.16em] text-ink-soft uppercase">
+          Phnom Penh
+        </span>
+      </span>
     </Link>
   );
 }
 
-function Chevron({ open }: { open?: boolean }) {
+function Chevron({ open, locked }: { open?: boolean; locked?: boolean }) {
   return (
     <svg
       viewBox="0 0 12 12"
-      className={cn("h-3 w-3 shrink-0 text-ink-soft transition", open && "rotate-180")}
+      className={cn(
+        "h-3 w-3 shrink-0 text-ink-soft transition",
+        open && "rotate-180",
+        !locked && !open && "group-hover:rotate-180",
+      )}
       aria-hidden="true"
     >
       <path
@@ -67,43 +79,29 @@ function DesktopItem({
 }) {
   const active = isGroupActive(pathname, group);
   const [open, setOpen] = useState(false);
-  const [holdClosed, setHoldClosed] = useState(false);
-  const pathnameRef = useRef(pathname);
-
-  useEffect(() => {
-    if (pathnameRef.current === pathname) return;
-    pathnameRef.current = pathname;
-    setOpen(false);
-    setHoldClosed(true);
-  }, [pathname]);
-
-  function show() {
-    if (holdClosed) return;
-    setOpen(true);
-  }
-
-  function hide() {
-    setHoldClosed(false);
-    setOpen(false);
-  }
+  const [locked, setLocked] = useState(false);
 
   function closeAfterClick() {
     setOpen(false);
-    setHoldClosed(true);
+    setLocked(true);
     if (document.activeElement instanceof HTMLElement) {
       document.activeElement.blur();
     }
   }
 
+  const shown = open && !locked;
+
   return (
     <div
-      className="relative"
-      onMouseEnter={show}
-      onMouseLeave={hide}
-      onFocus={show}
+      className="group relative"
+      data-locked={locked ? "true" : "false"}
+      onMouseLeave={() => {
+        setLocked(false);
+        setOpen(false);
+      }}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-          hide();
+          setOpen(false);
         }
       }}
     >
@@ -113,18 +111,25 @@ function DesktopItem({
           "inline-flex items-center gap-1 rounded-full px-3 py-2 text-sm transition",
           active ? "bg-sage-mist text-sage-deep" : "text-ink-soft hover:bg-paper-2 hover:text-ink",
         )}
-        aria-expanded={open}
+        aria-expanded={shown}
         aria-haspopup="true"
         onClick={closeAfterClick}
+        onFocus={() => {
+          if (!locked) setOpen(true);
+        }}
       >
         {group.label}
-        <Chevron open={open} />
+        <Chevron open={shown} locked={locked} />
       </Link>
       <div
         className={cn(
-          "absolute top-full z-40 pt-2 transition",
+          "site-nav-dropdown absolute top-full z-50 pt-2 transition",
           alignEnd ? "right-0" : "left-0",
-          open ? "visible opacity-100" : "invisible opacity-0",
+          locked || shown
+            ? shown
+              ? "visible opacity-100"
+              : "invisible pointer-events-none opacity-0"
+            : "invisible opacity-0 group-hover:visible group-hover:opacity-100",
         )}
       >
         <ul className="min-w-52 rounded-2xl border border-line bg-paper-3 p-2 shadow-lg">
@@ -230,8 +235,12 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         Skip to content
       </a>
 
-      <header className="sticky top-0 z-50 border-b border-line bg-paper/90 backdrop-blur">
-        <div className="relative z-50 mx-auto flex h-[3.75rem] max-w-6xl items-center justify-between gap-3 px-4 sm:gap-4 sm:px-6 lg:h-16 lg:px-8">
+      <header className="relative sticky top-0 z-50 overflow-visible">
+        <div
+          className="pointer-events-none absolute inset-0 border-b border-line bg-paper/90 backdrop-blur"
+          aria-hidden="true"
+        />
+        <div className="relative mx-auto flex h-[3.75rem] max-w-6xl items-center justify-between gap-3 px-4 sm:gap-4 sm:px-6 lg:h-16 lg:px-8">
           <Brand />
           <DesktopMenu pathname={pathname} />
           <button

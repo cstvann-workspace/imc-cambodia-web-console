@@ -5,10 +5,10 @@ export function Logo({ className }: { className?: string }) {
   return (
     <Image
       src="/images/logo.png"
-      alt="IMC Cambodia, Phnom Penh"
-      width={1515}
+      alt=""
+      width={411}
       height={320}
-      className={cn("h-9 w-auto sm:h-10", className)}
+      className={cn("h-9 w-auto shrink-0 sm:h-10", className)}
       priority
       unoptimized
     />
